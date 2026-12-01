@@ -1,6 +1,7 @@
 
 using FlowERP.Identity.Api.Authorization;
 using FlowERP.Identity.Api.ExceptionHandling;
+using FlowERP.Identity.Api.Middleware;
 using FlowERP.Identity.Application.Authentication;
 using FlowERP.Identity.Application.Authorization;
 using FlowERP.Identity.Application.PasswordResetTokens;
@@ -11,10 +12,9 @@ using FlowERP.Identity.Application.Users;
 using FlowERP.Identity.Infrastructure;
 using FlowERP.Identity.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.OpenApi;
-
 // Import rate limiting middleware and algorithms.
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -230,9 +230,11 @@ if (app.Environment.IsDevelopment())
 // Handle unhandled exceptions globally.
 app.UseExceptionHandler();
 
+// Track incoming requests using a correlation ID.
+app.UseMiddleware<CorrelationIdMiddleware>();
+
 // Redirect HTTP requests to HTTPS.
 app.UseHttpsRedirection();
-
 
 // Match incoming requests to API endpoints.
 app.UseRouting();

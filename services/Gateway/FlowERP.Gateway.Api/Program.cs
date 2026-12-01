@@ -1,4 +1,7 @@
+
+using System.Diagnostics;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
@@ -21,7 +24,7 @@ var secretKey = builder.Configuration["Jwt:SecretKey"]
 var signingKey = new SymmetricSecurityKey(
     Convert.FromBase64String(secretKey));
 
-// Register the Bearer scheme referenced by the protected route.
+// Register the Bearer scheme referenced by the protected routes.
 builder.Services.AddAuthentication()
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
     {
@@ -30,16 +33,86 @@ builder.Services.AddAuthentication()
             ValidateIssuer = true,
             ValidIssuer = issuer,
             ValidateAudience = true,
-            ValidAudience = audience,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = signingKey
         };
     });
 
+// Register health check services.
+builder.Services.AddHealthChecks();
+
+// Register Ocelot services.
 builder.Services.AddOcelot(builder.Configuration);
 
 var app = builder.Build();
 
+// Generate a unique correlation ID for each incoming request.
+app.Use(async (context, next) =>
+{
+    // Create a new unique identifier for the request.
+    var correlationId = Guid.NewGuid().ToString();
+
+    // Make the identifier available to downstream middleware.
+    context.Request.Headers["X-Correlation-ID"] = correlationId;
+
+    // Return the correlation ID to the client.
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers["X-Correlation-ID"] = correlationId;
+        return Task.CompletedTask;
+    });
+
+    // Include the correlation ID in structured logs.
+    using (app.Logger.BeginScope(new Dictionary<string, object>
+    {
+        ["CorrelationId"] = correlationId
+    }))
+    {
+        await next(context);
+    }
+});
+
+// Log incoming HTTP requests and their results.
+app.Use(async (context, next) =>
+{
+    var stopwatch = Stopwatch.StartNew();
+
+    try
+    {
+        // Continue processing the request.
+        await next(context);
+    }
+    finally
+    {
+        // Measure the total time spent processing the request.
+        stopwatch.Stop();
+
+        // Record the method, path, status code, and duration.
+        app.Logger.LogInformation(
+            "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMilliseconds} ms | CorrelationId: {CorrelationId}",
+            context.Request.Method,
+            context.Request.Path,
+            context.Response.StatusCode,
+            stopwatch.Elapsed.TotalMilliseconds,
+            context.Request.Headers["X-Correlation-ID"].ToString());
+    }
+});
+
+// Handle health check requests before Ocelot routing.
+app.UseHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        // Return the current health status as JSON.
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = report.Status.ToString()
+        });
+    }
+});
+
+// Handle API Gateway routing.
 await app.UseOcelot();
+
 await app.RunAsync();

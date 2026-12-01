@@ -14,24 +14,24 @@ public sealed class RolesController(
     CreateRoleService createRoleService,
     GetRoleByIdService getRoleByIdService,
     GetAllRolesService getAllRolesService,
-    ManageRolePermissionsService rolePermissions) : ControllerBase
+    ManageRolePermissionsService rolePermissionsService) : ControllerBase
 {
     [HttpGet("{roleId:guid}/permissions")]
     [HasPermission(PermissionNames.Roles.Read)]
     public async Task<ActionResult<IReadOnlyList<PermissionResponseDto>>> GetPermissions(Guid roleId,CancellationToken ct) =>
-        Ok(await rolePermissions.GetAsync(roleId,ct));
+        Ok(await rolePermissionsService.GetAsync(roleId,ct));
 
     [HttpPost("{roleId:guid}/permissions/{permissionId:guid}")]
     [HasPermission(PermissionNames.Roles.ManagePermissions)]
     public async Task<IActionResult> AssignPermission(Guid roleId,Guid permissionId,CancellationToken ct) {
-        await rolePermissions.AssignAsync(roleId,permissionId,ct);
+        await rolePermissionsService.AssignAsync(roleId,permissionId,ct);
         return NoContent();
     }
 
     [HttpDelete("{roleId:guid}/permissions/{permissionId:guid}")]
     [HasPermission(PermissionNames.Roles.ManagePermissions)]
     public async Task<IActionResult> RemovePermission(Guid roleId,Guid permissionId,CancellationToken ct) {
-        await rolePermissions.RemoveAsync(roleId,permissionId,ct);
+        await rolePermissionsService.RemoveAsync(roleId,permissionId,ct);
         return NoContent();
     }
 
