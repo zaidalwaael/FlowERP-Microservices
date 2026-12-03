@@ -8,8 +8,15 @@ using Ocelot.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Load the gateway routes.
-builder.Configuration.AddJsonFile("ocelot.json", optional: false);
+// Load the gateway routes based on the current environment.
+var ocelotFile = builder.Environment.IsEnvironment("Testing")
+    ? "ocelot.Testing.json"
+    : "ocelot.json";
+
+// Require the routing configuration in every environment.
+builder.Configuration.AddJsonFile(
+    ocelotFile,
+    optional: false);
 
 // Read the expected issuer, audience, and signing key.
 var issuer = builder.Configuration["Jwt:Issuer"]
@@ -116,3 +123,8 @@ app.UseHealthChecks("/health", new HealthCheckOptions
 await app.UseOcelot();
 
 await app.RunAsync();
+
+// Expose the application entry point to integration tests.
+public partial class Program
+{
+}
