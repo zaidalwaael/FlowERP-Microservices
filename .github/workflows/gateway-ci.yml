@@ -1,0 +1,48 @@
+
+name: Gateway CI
+
+on:
+  push:
+    branches:
+      - feature/api-gateway
+    paths:
+      - 'services/Gateway/**'
+      - '.github/workflows/gateway-ci.yml'
+
+  pull_request:
+    paths:
+      - 'services/Gateway/**'
+      - '.github/workflows/gateway-ci.yml'
+
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and Test Gateway
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      # Download the repository source code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install the required .NET SDK.
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Restore NuGet dependencies.
+      - name: Restore dependencies
+        run: dotnet restore services/Gateway/Gateway.slnx
+
+      # Build the Gateway solution in Release mode.
+      - name: Build Gateway
+        run: dotnet build services/Gateway/Gateway.slnx --configuration Release --no-restore
+
+      # Run all Gateway automated tests.
+      - name: Run Gateway tests
+        run: dotnet test services/Gateway/FlowERP.Gateway.Tests/FlowERP.Gateway.Tests.csproj --configuration Release --no-restore
