@@ -98,15 +98,26 @@ public sealed class GatewayRoutingTests
         // Assert: Verify the correlation ID is a valid GUID.
         Assert.True(Guid.TryParse(correlationId, out _));
 
+
         // Read the request received by the mock service.
         var receivedRequest =
             Assert.Single(mockServer.LogEntries).RequestMessage;
 
+        // Assert: Verify the request is not null.
+        Assert.NotNull(receivedRequest);
+
+        // Assert: Verify the request headers are not null.
+        Assert.NotNull(receivedRequest.Headers);
+
         // Assert: Verify the same correlation ID reached downstream.
-        Assert.True(receivedRequest.Headers!
-            .TryGetValue("X-Correlation-ID", out var forwardedIds));
+        Assert.True(receivedRequest.Headers.TryGetValue(
+            "X-Correlation-ID", out var forwardedIds));
+
+        // Assert: Verify the forwarded header values are not null.
+        Assert.NotNull(forwardedIds);
 
         Assert.Contains(correlationId, forwardedIds);
+
     }
 
     private static WebApplicationFactory<Program> CreateGatewayFactory(int port)
