@@ -5,6 +5,7 @@ on:
     paths:
       - 'services/Identity/**'
       - '.github/workflows/identity-ci.yml'
+
   pull_request:
     paths:
       - 'services/Identity/**'
@@ -15,12 +16,29 @@ permissions:
 
 jobs:
   test:
+    name: Build, Test and Dockerize Identity
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      # Step 1: Checkout repository.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install .NET SDK.
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet build services/Identity/Identity.slnx --configuration Release
-      - run: dotnet test services/Identity/Identity.slnx --configuration Release --no-build
+
+      # Step 3: Build Identity solution.
+      - name: Build Identity
+        run: dotnet build services/Identity/Identity.slnx --configuration Release
+
+      # Step 4: Run Identity automated tests.
+      - name: Run Identity tests
+        run: dotnet test services/Identity/Identity.slnx --configuration Release --no-build
+
+      # Step 5: Verify Docker image build.
+      - name: Build Identity Docker image
+        run: docker build -t flowerp-identity:ci services/Identity

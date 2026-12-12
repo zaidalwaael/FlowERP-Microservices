@@ -26,24 +26,28 @@ jobs:
       contents: read
 
     steps:
-      # Download the repository source code.
+      # Step 1: Checkout repository.
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Install the required .NET SDK.
+      # Step 2: Install .NET SDK.
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
-      # Restore NuGet dependencies.
+      # Step 3: Restore NuGet dependencies.
       - name: Restore dependencies
         run: dotnet restore services/Gateway/Gateway.slnx
 
-      # Build the Gateway solution in Release mode.
+      # Step 4: Build Gateway solution.
       - name: Build Gateway
         run: dotnet build services/Gateway/Gateway.slnx --configuration Release --no-restore
 
-      # Run all Gateway automated tests.
+      # Step 5: Run automated tests.
       - name: Run Gateway tests
         run: dotnet test services/Gateway/FlowERP.Gateway.Tests/FlowERP.Gateway.Tests.csproj --configuration Release --no-restore
+
+      # Step 6: Verify Docker image build.
+      - name: Build Gateway Docker image
+        run: docker build -t flowerp-gateway:ci services/Gateway/FlowERP.Gateway.Api
