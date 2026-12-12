@@ -1,0 +1,44 @@
+
+name: flowerp
+
+services:
+  identity:
+    image: flowerp-identity:dev
+    container_name: flowerp-identity
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    env_file:
+      - "${USERPROFILE}/FlowERP-Docker/identity.env"
+
+    networks:
+      - flowerp-network
+
+    restart: unless-stopped
+
+  gateway:
+    image: flowerp-gateway:dev
+    container_name: flowerp-gateway
+
+    ports:
+      - "127.0.0.1:8081:8080"
+
+    env_file:
+      - "${USERPROFILE}/FlowERP-Docker/gateway.env"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+
+    depends_on:
+      - identity
+
+    networks:
+      - flowerp-network
+
+    restart: unless-stopped
+
+networks:
+  flowerp-network:
+    external: true
+    name: flowerp-network

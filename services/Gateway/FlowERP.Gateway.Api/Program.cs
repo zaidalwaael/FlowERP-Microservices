@@ -9,9 +9,12 @@ using Ocelot.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 // Load the gateway routes based on the current environment.
-var ocelotFile = builder.Environment.IsEnvironment("Testing")
-    ? "ocelot.Testing.json"
-    : "ocelot.json";
+var ocelotFile = builder.Environment.EnvironmentName switch
+{
+    "Testing" => "ocelot.Testing.json",
+    "Docker" => "ocelot.Docker.json",
+    _ => "ocelot.json"
+};
 
 // Require the routing configuration in every environment.
 builder.Configuration.AddJsonFile(
@@ -28,19 +31,25 @@ var audience = builder.Configuration["Jwt:Audience"]
 var secretKey = builder.Configuration["Jwt:SecretKey"]
     ?? throw new InvalidOperationException("Jwt:SecretKey is missing.");
 
+// Decode the Base64 JWT signing key.
 var signingKey = new SymmetricSecurityKey(
     Convert.FromBase64String(secretKey));
 
-// Register the Bearer scheme referenced by the protected routes.
-builder.Services.AddAuthentication()
+// Register JWT Bearer authentication.
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidIssuer = issuer,
+
             ValidateAudience = true,
+            ValidAudience = audience,
+
             ValidateLifetime = true,
+
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = signingKey
         };
@@ -118,6 +127,9 @@ app.UseHealthChecks("/health", new HealthCheckOptions
         });
     }
 });
+
+// Authenticate incoming requests before Ocelot routing.
+app.UseAuthentication();
 
 // Handle API Gateway routing.
 await app.UseOcelot();

@@ -495,3 +495,6 @@ $RECYCLE.BIN/
 **/*.pfx
 **/*.p12
 **/*.key
+
+# Local Visual Studio solution
+/FlowERP.Local/
