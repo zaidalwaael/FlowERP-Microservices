@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FlowERP.Catalog.Api/FlowERP.Catalog.Api.csproj" />
+    <Project Path="src/FlowERP.Catalog.Application/FlowERP.Catalog.Application.csproj" />
+    <Project Path="src/FlowERP.Catalog.Domain/FlowERP.Catalog.Domain.csproj" />
+    <Project Path="src/FlowERP.Catalog.Infrastructure/FlowERP.Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlowERP.Catalog.UnitTests/FlowERP.Catalog.UnitTests.csproj" />
+  </Folder>
+</Solution>

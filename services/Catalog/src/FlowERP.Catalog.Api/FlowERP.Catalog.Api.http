@@ -1,0 +1,6 @@
+@FlowERP.Catalog.Api_HostAddress = http://localhost:5053
+
+GET {{FlowERP.Catalog.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
