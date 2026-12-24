@@ -1,0 +1,324 @@
+﻿{
+    "Routes":  [
+                   {
+                       "UpstreamPathTemplate":  "/api/auth/login",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/auth/login",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ]
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/auth/refresh",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/auth/refresh",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ]
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/auth/logout",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/auth/logout",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ]
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/me",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/me",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/roles",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/roles",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/auth/forgot-password",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/auth/forgot-password",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ]
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/auth/reset-password",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/auth/reset-password",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ]
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users",
+                       "UpstreamHttpMethod":  [
+                                                  "GET",
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}/email",
+                       "UpstreamHttpMethod":  [
+                                                  "PUT"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}/email",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}/status",
+                       "UpstreamHttpMethod":  [
+                                                  "PATCH"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}/status",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}/permissions",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}/permissions",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}/roles",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}/roles",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/users/{userId}/roles/{roleId}",
+                       "UpstreamHttpMethod":  [
+                                                  "POST",
+                                                  "DELETE"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/users/{userId}/roles/{roleId}",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/roles",
+                       "UpstreamHttpMethod":  [
+                                                  "POST"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/roles",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/roles/{roleId}",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/roles/{roleId}",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/roles/{roleId}/permissions",
+                       "UpstreamHttpMethod":  [
+                                                  "GET"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/roles/{roleId}/permissions",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   },
+                   {
+                       "UpstreamPathTemplate":  "/api/roles/{roleId}/permissions/{permissionId}",
+                       "UpstreamHttpMethod":  [
+                                                  "POST",
+                                                  "DELETE"
+                                              ],
+                       "DownstreamPathTemplate":  "/api/roles/{roleId}/permissions/{permissionId}",
+                       "DownstreamScheme":  "http",
+                       "DownstreamHostAndPorts":  [
+                                                      {
+                                                          "Host":  "flowerp-identity",
+                                                          "Port":  8080
+                                                      }
+                                                  ],
+                       "AuthenticationOptions":  {
+                                                     "AuthenticationProviderKeys":  [
+                                                                                        "Bearer"
+                                                                                    ]
+                                                 }
+                   }
+               ]
+}
