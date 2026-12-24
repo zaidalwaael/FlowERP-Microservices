@@ -21,8 +21,10 @@ public sealed class ProductRepository(CatalogDbContext dbContext) : IProductRepo
             cancellationToken);
     }
 
-    public async Task AddAsync(Product product, CancellationToken cancellationToken = default) =>
+    public async Task AddAsync(Product product, CancellationToken cancellationToken = default)
+    {
         await dbContext.Products.AddAsync(product, cancellationToken);
+    }
 
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
         int pageNumber, int pageSize, string? search, Guid? categoryId,
