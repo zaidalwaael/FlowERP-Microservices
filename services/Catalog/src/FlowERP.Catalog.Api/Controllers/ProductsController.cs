@@ -1,3 +1,5 @@
+
+using FlowERP.Catalog.Api.Authorization;
 using FlowERP.Catalog.Application.Features.Products;
 using FlowERP.Catalog.Application.Features.Products.CreateProduct;
 using FlowERP.Catalog.Application.Features.Products.GetProductById;
@@ -21,76 +23,179 @@ public sealed class ProductsController(
     ActivateProductService activateProductService,
     DeactivateProductService deactivateProductService) : ControllerBase
 {
+    // CREATE PRODUCT
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateProductRequest request, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.Create)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateProductRequest request,
+        CancellationToken cancellationToken)
     {
         try
         {
-            var id = await createProductService.ExecuteAsync(request, cancellationToken);
-            return CreatedAtAction(nameof(GetById), new { id }, new { id });
+            var id = await createProductService.ExecuteAsync(
+                request,
+                cancellationToken);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id },
+                new { id });
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (ProductCategoryNotFoundException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (ProductCategoryInactiveException ex) { return Conflict(new { message = ex.Message }); }
-        catch (ProductSkuAlreadyExistsException ex) { return Conflict(new { message = ex.Message }); }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (ProductCategoryNotFoundException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (ProductCategoryInactiveException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ProductSkuAlreadyExistsException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
+    // GET ALL PRODUCTS
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] GetProductsRequest request, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.Read)]
+    public async Task<IActionResult> GetAll(
+        [FromQuery] GetProductsRequest request,
+        CancellationToken cancellationToken)
     {
-        try { return Ok(await getProductsService.ExecuteAsync(request, cancellationToken)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        try
+        {
+            return Ok(await getProductsService.ExecuteAsync(
+                request,
+                cancellationToken));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
+    // GET PRODUCT BY ID
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.Read)]
+    public async Task<IActionResult> GetById(
+        Guid id,
+        CancellationToken cancellationToken)
     {
-        var result = await getProductByIdService.ExecuteAsync(id, cancellationToken);
-        return result is null ? NotFound(new { message = "Product not found." }) : Ok(result);
+        var result = await getProductByIdService.ExecuteAsync(
+            id,
+            cancellationToken);
+
+        return result is null
+            ? NotFound(new { message = "Product not found." })
+            : Ok(result);
     }
 
+    // UPDATE PRODUCT
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateProductRequest request, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.Update)]
+    public async Task<IActionResult> Update(
+        Guid id,
+        [FromBody] UpdateProductRequest request,
+        CancellationToken cancellationToken)
     {
         try
         {
-            var updated = await updateProductService.ExecuteAsync(id, request, cancellationToken);
-            return updated ? NoContent() : NotFound(new { message = "Product not found." });
+            var updated = await updateProductService.ExecuteAsync(
+                id,
+                request,
+                cancellationToken);
+
+            return updated
+                ? NoContent()
+                : NotFound(new { message = "Product not found." });
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (ProductCategoryNotFoundException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (ProductCategoryInactiveException ex) { return Conflict(new { message = ex.Message }); }
-        catch (ProductSkuAlreadyExistsException ex) { return Conflict(new { message = ex.Message }); }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (ProductCategoryNotFoundException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (ProductCategoryInactiveException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ProductSkuAlreadyExistsException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
+    // CHANGE PRODUCT PRICE
     [HttpPatch("{id:guid}/price")]
-    public async Task<IActionResult> ChangePrice(Guid id, [FromBody] ChangeProductPriceRequest request, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.Update)]
+    public async Task<IActionResult> ChangePrice(
+        Guid id,
+        [FromBody] ChangeProductPriceRequest request,
+        CancellationToken cancellationToken)
     {
         try
         {
-            var updated = await changeProductPriceService.ExecuteAsync(id, request, cancellationToken);
-            return updated ? NoContent() : NotFound(new { message = "Product not found." });
+            var updated = await changeProductPriceService.ExecuteAsync(
+                id,
+                request,
+                cancellationToken);
+
+            return updated
+                ? NoContent()
+                : NotFound(new { message = "Product not found." });
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
+    // ACTIVATE PRODUCT
     [HttpPatch("{id:guid}/activate")]
-    public async Task<IActionResult> Activate(Guid id, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.ManageStatus)]
+    public async Task<IActionResult> Activate(
+        Guid id,
+        CancellationToken cancellationToken)
     {
         try
         {
-            var activated = await activateProductService.ExecuteAsync(id, cancellationToken);
-            return activated ? NoContent() : NotFound(new { message = "Product not found." });
+            var activated = await activateProductService.ExecuteAsync(
+                id,
+                cancellationToken);
+
+            return activated
+                ? NoContent()
+                : NotFound(new { message = "Product not found." });
         }
-        catch (ProductCategoryNotFoundException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (ProductCategoryInactiveException ex) { return Conflict(new { message = ex.Message }); }
+        catch (ProductCategoryNotFoundException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (ProductCategoryInactiveException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
+    // DEACTIVATE PRODUCT
     [HttpPatch("{id:guid}/deactivate")]
-    public async Task<IActionResult> Deactivate(Guid id, CancellationToken cancellationToken)
+    [HasPermission(CatalogPermissionNames.Products.ManageStatus)]
+    public async Task<IActionResult> Deactivate(
+        Guid id,
+        CancellationToken cancellationToken)
     {
-        var deactivated = await deactivateProductService.ExecuteAsync(id, cancellationToken);
-        return deactivated ? NoContent() : NotFound(new { message = "Product not found." });
+        var deactivated = await deactivateProductService.ExecuteAsync(
+            id,
+            cancellationToken);
+
+        return deactivated
+            ? NoContent()
+            : NotFound(new { message = "Product not found." });
     }
 }
-
