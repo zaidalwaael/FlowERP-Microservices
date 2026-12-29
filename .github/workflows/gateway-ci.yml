@@ -1,0 +1,37 @@
+name: Gateway CI
+
+on:
+  push:
+    branches: [main, feature/gateway-complete]
+    paths:
+      - 'services/Gateway/**'
+      - '.github/workflows/gateway-ci.yml'
+  pull_request:
+    paths:
+      - 'services/Gateway/**'
+      - '.github/workflows/gateway-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, Test and Dockerize Gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore dependencies
+        run: dotnet restore services/Gateway/Gateway.slnx
+      - name: Build Gateway
+        run: dotnet build services/Gateway/Gateway.slnx -c Release --no-restore
+      - name: Run tests
+        run: dotnet test services/Gateway/Gateway.slnx -c Release --no-build
+      - name: Verify Docker build
+        run: docker build -t flowerp-gateway:ci services/Gateway/FlowERP.Gateway.Api
