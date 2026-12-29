@@ -1,4 +1,6 @@
 ﻿
+
+using FlowERP.Catalog.Api.Authorization;
 using FlowERP.Catalog.Application.Features.Categories.CreateCategory;
 using FlowERP.Catalog.Application.Features.Categories.GetCategoryById;
 using FlowERP.Catalog.Application.Features.Categories.UpdateCategory;
@@ -22,6 +24,7 @@ public sealed class CategoriesController(
 {
     // CREATE CATEGORY
     [HttpPost]
+    [HasPermission(CatalogPermissionNames.Categories.Create)]
     public async Task<IActionResult> Create(
         [FromBody] CreateCategoryRequest request,
         CancellationToken cancellationToken)
@@ -54,6 +57,7 @@ public sealed class CategoriesController(
 
     // GET ALL CATEGORIES
     [HttpGet]
+    [HasPermission(CatalogPermissionNames.Categories.Read)]
     public async Task<IActionResult> GetAll(
         [FromQuery] GetCategoriesRequest request,
         CancellationToken cancellationToken)
@@ -77,6 +81,7 @@ public sealed class CategoriesController(
 
     // GET CATEGORY BY ID
     [HttpGet("{id:guid}")]
+    [HasPermission(CatalogPermissionNames.Categories.Read)]
     public async Task<IActionResult> GetById(
         Guid id,
         CancellationToken cancellationToken)
@@ -98,6 +103,7 @@ public sealed class CategoriesController(
 
     // UPDATE CATEGORY
     [HttpPut("{id:guid}")]
+    [HasPermission(CatalogPermissionNames.Categories.Update)]
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateCategoryRequest request,
@@ -138,6 +144,7 @@ public sealed class CategoriesController(
 
     // DEACTIVATE CATEGORY
     [HttpPatch("{id:guid}/deactivate")]
+    [HasPermission(CatalogPermissionNames.Categories.ManageStatus)]
     public async Task<IActionResult> Deactivate(
         Guid id,
         CancellationToken cancellationToken)
@@ -159,6 +166,7 @@ public sealed class CategoriesController(
 
     // ACTIVATE CATEGORY
     [HttpPatch("{id:guid}/activate")]
+    [HasPermission(CatalogPermissionNames.Categories.ManageStatus)]
     public async Task<IActionResult> Activate(
         Guid id,
         CancellationToken cancellationToken)

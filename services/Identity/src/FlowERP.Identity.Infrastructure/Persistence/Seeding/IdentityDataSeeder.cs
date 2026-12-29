@@ -17,7 +17,7 @@ public sealed class IdentityDataSeeder(
         // Ensure the Admin role exists.
         await SeedAdminRoleAsync(cancellationToken);
 
-        // Ensure the initial permissions exist.
+        // Ensure all permissions exist.
         await SeedPermissionsAsync(cancellationToken);
 
         // Assign permissions to the Admin role.
@@ -30,7 +30,6 @@ public sealed class IdentityDataSeeder(
     private async Task SeedAdminRoleAsync(
         CancellationToken cancellationToken)
     {
-        // Check whether the Admin role already exists.
         var adminRoleExists = await dbContext.Roles
             .AnyAsync(
                 role => role.Name == "Admin",
@@ -39,7 +38,6 @@ public sealed class IdentityDataSeeder(
         if (adminRoleExists)
             return;
 
-        // Create the initial Admin role.
         var adminRole = new Role(
             Guid.NewGuid(),
             "Admin");
@@ -54,26 +52,37 @@ public sealed class IdentityDataSeeder(
     private async Task SeedPermissionsAsync(
         CancellationToken cancellationToken)
     {
-        // Define the initial Identity permissions.
         string[] permissionNames =
         [
-            // User management permissions.
+            // Identity - Users
             PermissionNames.Users.Create,
             PermissionNames.Users.Read,
             PermissionNames.Users.Update,
             PermissionNames.Users.Deactivate,
 
-            // Role management permissions.
+            // Identity - Roles
             PermissionNames.Roles.Create,
             PermissionNames.Roles.Read,
             PermissionNames.Roles.Assign,
             PermissionNames.Roles.ManagePermissions,
 
-            // Permission management permissions.
-            PermissionNames.Permissions.Read
+            // Identity - Permissions
+            PermissionNames.Permissions.Read,
+
+            // Catalog - Categories
+            PermissionNames.Catalog.Categories.Create,
+            PermissionNames.Catalog.Categories.Read,
+            PermissionNames.Catalog.Categories.Update,
+            PermissionNames.Catalog.Categories.ManageStatus,
+
+            // Catalog - Products
+            PermissionNames.Catalog.Products.Create,
+            PermissionNames.Catalog.Products.Read,
+            PermissionNames.Catalog.Products.Update,
+            PermissionNames.Catalog.Products.ManageStatus
         ];
 
-        // Load the names of permissions already stored.
+        // Load existing permission names.
         var existingPermissionNames = await dbContext.Permissions
             .AsNoTracking()
             .Where(permission =>
@@ -81,10 +90,10 @@ public sealed class IdentityDataSeeder(
             .Select(permission => permission.Name)
             .ToListAsync(cancellationToken);
 
-        // Convert existing names to a HashSet for fast lookups.
-        var existingNames = existingPermissionNames.ToHashSet();
+        var existingNames =
+            existingPermissionNames.ToHashSet();
 
-        // Add only permissions that do not already exist.
+        // Insert only missing permissions.
         foreach (var permissionName in permissionNames)
         {
             if (existingNames.Contains(permissionName))
@@ -105,13 +114,12 @@ public sealed class IdentityDataSeeder(
     private async Task SeedAdminRolePermissionsAsync(
         CancellationToken cancellationToken)
     {
-        // Find the Admin role.
         var adminRole = await dbContext.Roles
             .SingleAsync(
                 role => role.Name == "Admin",
                 cancellationToken);
 
-        // Load all available permissions.
+        // Load all permissions.
         var permissions = await dbContext.Permissions
             .AsNoTracking()
             .ToListAsync(cancellationToken);
@@ -125,10 +133,9 @@ public sealed class IdentityDataSeeder(
                 rolePermission.PermissionId)
             .ToListAsync(cancellationToken);
 
-        // Convert assigned IDs to a HashSet for fast lookups.
         var assignedIds = assignedPermissionIds.ToHashSet();
 
-        // Assign only missing permissions to Admin.
+        // Assign only missing permissions.
         foreach (var permission in permissions)
         {
             if (assignedIds.Contains(permission.Id))
@@ -149,7 +156,6 @@ public sealed class IdentityDataSeeder(
     private async Task SeedAdminUserRoleAsync(
         CancellationToken cancellationToken)
     {
-        // Find the existing development admin user.
         var adminUser = await dbContext.Users
             .SingleOrDefaultAsync(
                 user => user.Email == "admin@flowerp.com",
@@ -158,13 +164,11 @@ public sealed class IdentityDataSeeder(
         if (adminUser is null)
             return;
 
-        // Find the Admin role.
         var adminRole = await dbContext.Roles
             .SingleAsync(
                 role => role.Name == "Admin",
                 cancellationToken);
 
-        // Check whether the user already has the Admin role.
         var alreadyAssigned = await dbContext.UserRoles
             .AnyAsync(
                 userRole =>
@@ -175,7 +179,6 @@ public sealed class IdentityDataSeeder(
         if (alreadyAssigned)
             return;
 
-        // Assign the Admin role to the existing user.
         var userRole = new UserRole(
             adminUser.Id,
             adminRole.Id);
