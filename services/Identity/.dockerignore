@@ -1,0 +1,30 @@
+
+# Build outputs
+**/bin/
+**/obj/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+
+# User-specific files
+*.user
+*.suo
+
+# Local secrets and environment files
+**/secrets.json
+**/appsettings.Development.json
+**/.env
+**/.env.*
+
+# Git metadata
+.git/
+.gitignore
+
+# Test results
+**/TestResults/
+
+# Logs
+**/logs/
+*.log
